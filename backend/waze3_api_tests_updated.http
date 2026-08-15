@@ -1,0 +1,362 @@
+@baseUrl = http://127.0.0.1:3000/v1
+
+# After login, copy the returned token here.
+@accessToken = replace-with-access-token
+
+# Replace these after creating/fetching records.
+@licenseId = replace-with-license-uuid
+@productId = replace-with-product-uuid
+@buyerId = replace-with-buyer-uuid
+@ticketId = replace-with-ticket-uuid
+
+
+### =========================================================
+### HEALTH
+### =========================================================
+
+### Health Check
+GET http://127.0.0.1:3000/health
+
+
+### =========================================================
+### AUTH - CURRENT DEVELOPMENT VERSION
+### =========================================================
+
+### Register User
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "license_id": "{{licenseId}}",
+  "username": "achraf",
+  "password": "mypassword123",
+  "full_name": "Achraf",
+  "phone": "+213555000000"
+}
+
+
+### Login User
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "achraf",
+  "password": "mypassword123",
+  "device_fingerprint": "achraf-mac-test-device"
+}
+
+
+### Login - Wrong Password Test
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "achraf",
+  "password": "wrong-password",
+  "device_fingerprint": "achraf-mac-test-device"
+}
+
+
+### Register - Duplicate Username Test
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "license_id": "{{licenseId}}",
+  "username": "achraf",
+  "password": "mypassword123",
+  "full_name": "Achraf Duplicate",
+  "phone": "+213555000001"
+}
+
+
+### Register - Password Too Short Test
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "license_id": "{{licenseId}}",
+  "username": "shortpass",
+  "password": "123",
+  "full_name": "Short Password",
+  "phone": null
+}
+
+
+### =========================================================
+### AUTH - PLANNED FROM YOUR SPEC
+### =========================================================
+
+### Refresh License Certificate
+POST {{baseUrl}}/auth/refresh-certificate
+Authorization: Bearer {{accessToken}}
+
+
+### Logout
+POST {{baseUrl}}/auth/logout
+Authorization: Bearer {{accessToken}}
+
+
+### =========================================================
+### PRODUCTS
+### =========================================================
+
+### Get Active Products
+GET {{baseUrl}}/products
+Authorization: Bearer {{accessToken}}
+
+
+### Create Product
+POST {{baseUrl}}/products
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Yaourt Nature 100g",
+  "unit": "unit",
+  "selling_price": "20.00",
+  "cost_price": "14.00"
+}
+
+
+### Update Product
+PATCH {{baseUrl}}/products/{{productId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Yaourt Nature 110g",
+  "selling_price": "22.00",
+  "cost_price": "15.00",
+  "active": true
+}
+
+
+### =========================================================
+### BUYERS
+### =========================================================
+
+### Search Buyers
+GET {{baseUrl}}/buyers?search=nour
+Authorization: Bearer {{accessToken}}
+
+
+### Create Buyer
+POST {{baseUrl}}/buyers
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "id": "11111111-1111-4111-8111-111111111111",
+  "name": "Epicerie Nour",
+  "phone": "+213555000001",
+  "shop_location_lat": 36.190000,
+  "shop_location_lng": 5.410000,
+  "notes": "Regular customer"
+}
+
+
+### Get Buyer Ticket History
+GET {{baseUrl}}/buyers/{{buyerId}}/tickets
+Authorization: Bearer {{accessToken}}
+
+
+### =========================================================
+### DAILY STOCK
+### =========================================================
+
+### Start Day / Submit Opening Stock
+POST {{baseUrl}}/daily-stock
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "stock_date": "2026-08-15",
+  "entries": [
+    {
+      "id": "22222222-2222-4222-8222-222222222221",
+      "product_id": "{{productId}}",
+      "opening_qty": 60
+    }
+  ]
+}
+
+
+### Restock Product
+POST {{baseUrl}}/daily-stock/restock
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "stock_date": "2026-08-15",
+  "product_id": "{{productId}}",
+  "restocked_qty": 20
+}
+
+
+### Get Daily Stock
+GET {{baseUrl}}/daily-stock?date=2026-08-15
+Authorization: Bearer {{accessToken}}
+
+
+### =========================================================
+### TICKETS
+### =========================================================
+
+### Create Ticket
+POST {{baseUrl}}/tickets
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "id": "33333333-3333-4333-8333-333333333331",
+  "buyer_id": "{{buyerId}}",
+  "ticket_date": "2026-08-15",
+  "ticket_time": "10:42:00",
+  "payment_status": "paid",
+  "items": [
+    {
+      "id": "44444444-4444-4444-8444-444444444441",
+      "product_id": "{{productId}}",
+      "quantity": 24,
+      "unit_price": "20.00"
+    }
+  ]
+}
+
+
+### Get Ticket History
+GET {{baseUrl}}/tickets?date_from=2026-08-01&date_to=2026-08-31
+Authorization: Bearer {{accessToken}}
+
+
+### Get Ticket History By Buyer
+GET {{baseUrl}}/tickets?date_from=2026-08-01&date_to=2026-08-31&buyer_id={{buyerId}}
+Authorization: Bearer {{accessToken}}
+
+
+### Get Ticket Detail
+GET {{baseUrl}}/tickets/{{ticketId}}
+Authorization: Bearer {{accessToken}}
+
+
+### Mark Ticket Printed
+PATCH {{baseUrl}}/tickets/{{ticketId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "printed": true
+}
+
+
+### Change Ticket Payment Status
+PATCH {{baseUrl}}/tickets/{{ticketId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "payment_status": "paid"
+}
+
+
+### =========================================================
+### STATISTICS
+### =========================================================
+
+### Get Daily Stats
+GET {{baseUrl}}/stats?period=day&date=2026-08-15
+Authorization: Bearer {{accessToken}}
+
+
+### Get Weekly Stats
+GET {{baseUrl}}/stats?period=week&date=2026-08-15
+Authorization: Bearer {{accessToken}}
+
+
+### Get Monthly Stats
+GET {{baseUrl}}/stats?period=month&date=2026-08-15
+Authorization: Bearer {{accessToken}}
+
+
+### Get Yearly Stats
+GET {{baseUrl}}/stats?period=year&date=2026-08-15
+Authorization: Bearer {{accessToken}}
+
+
+### Get Stats Trend
+GET {{baseUrl}}/stats/trend?period=day&count=7
+Authorization: Bearer {{accessToken}}
+
+
+### =========================================================
+### SYNC
+### =========================================================
+
+### Push Offline Changes
+POST {{baseUrl}}/sync/push
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "buyers": [
+    {
+      "id": "55555555-5555-4555-8555-555555555551",
+      "name": "Epicerie Test",
+      "phone": "+213555000099",
+      "shop_location_lat": 36.190000,
+      "shop_location_lng": 5.410000,
+      "notes": "Created offline"
+    }
+  ],
+  "tickets": [],
+  "daily_stock": []
+}
+
+
+### Pull Server Changes
+GET {{baseUrl}}/sync/pull?since=2026-08-15T08:00:00Z
+Authorization: Bearer {{accessToken}}
+
+
+### =========================================================
+### DEVICE / SETTINGS
+### =========================================================
+
+### Get Device Status
+GET {{baseUrl}}/device/status
+Authorization: Bearer {{accessToken}}
+
+
+### =========================================================
+### ADMIN LICENSING
+### =========================================================
+
+### Create License
+POST {{baseUrl}}/admin/licenses
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "owner_name": "Karim Benali",
+  "owner_phone": "+213555000001",
+  "plan_type": "monthly",
+  "username": "k.benali",
+  "password": "temporary-password"
+}
+
+
+### Reset License Device
+POST {{baseUrl}}/admin/licenses/{{licenseId}}/reset-device
+Authorization: Bearer {{accessToken}}
+
+
+### Suspend / Renew / Change License
+PATCH {{baseUrl}}/admin/licenses/{{licenseId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "status": "active",
+  "expires_at": "2026-10-15T00:00:00Z"
+}
