@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: waze3_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: waze3
+      POSTGRES_PASSWORD: waze3_password
+      POSTGRES_DB: waze3
+    ports:
+      - "5432:5432"
+    volumes:
+      - waze3_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  waze3_postgres_data:
